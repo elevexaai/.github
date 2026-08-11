@@ -1,0 +1,93 @@
+name: Weekly repo name audit
+
+# What this does: once a week it lists every repo in the organisation and
+# checks the name against our rule. If a repo breaks the rule, it opens an
+# issue so we notice while the repo is still young and cheap to rename.
+#
+# Why weekly instead of blocking: GitHub cannot stop a badly named repo from
+# being created. Catching it within 7 days, before anyone links to it, is the
+# next best thing and costs nobody any friction.
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"   # Monday 03:00 UTC, before the weekly meeting
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check every repo name
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ORG: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+
+          # The closed list. Changing this needs a decision record.
+          PREFIXES="company course product web tool client"
+
+          gh repo list "$ORG" --limit 200 --json name --jq '.[].name' > all-repos.txt
+          : > bad-repos.txt
+
+          while read -r repo; do
+            # Names GitHub itself requires.
+            if [ "$repo" = ".github" ] || [ "$repo" = "$ORG" ]; then
+              continue
+            fi
+
+            reason=""
+
+            if ! printf '%s' "$repo" | grep -Eq '^[a-z0-9][a-z0-9-]*$'; then
+              reason="has capitals, underscores or spaces"
+            elif [ ${#repo} -gt 40 ]; then
+              reason="is longer than 40 characters"
+            else
+              ok=false
+              for p in $PREFIXES; do
+                case "$repo" in
+                  "$p"-*) ok=true; break ;;
+                esac
+              done
+              if [ "$ok" = false ]; then
+                reason="does not start with one of: $PREFIXES"
+              fi
+            fi
+
+            if [ -n "$reason" ]; then
+              echo "- \`$repo\` — $reason" >> bad-repos.txt
+            fi
+          done < all-repos.txt
+
+          if [ -s bad-repos.txt ]; then
+            {
+              echo "These repository names do not follow our naming rule:"
+              echo
+              cat bad-repos.txt
+              echo
+              echo "The rule is \`<domain>-<subject>\` where domain is one of:"
+              echo "\`company\` \`course\` \`product\` \`web\` \`tool\` \`client\`"
+              echo
+              echo "Renaming is cheap now and expensive once people link to it."
+              echo "See company-os/30-engineering/repo-naming.md"
+            } > issue-body.md
+
+            existing=$(gh issue list --repo "$ORG/.github" \
+              --label "type:task" --state open \
+              --search "Repo names need fixing in:title" --json number --jq '.[0].number // empty')
+
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" --repo "$ORG/.github" --body-file issue-body.md
+            else
+              gh issue create --repo "$ORG/.github" \
+                --title "Repo names need fixing" \
+                --label "type:task" \
+                --body-file issue-body.md
+            fi
+          else
+            echo "All repository names follow the rule."
+          fi

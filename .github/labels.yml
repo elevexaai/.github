@@ -1,0 +1,46 @@
+# Labels as code. The sync workflow deletes anything not in this list,
+# which is what stops label sprawl. Colours come from the brand palette.
+
+# What kind of thing is it?
+- name: "type:task"
+  color: "2B2F8C"
+  description: "A piece of work with a clear finish line"
+- name: "type:decision"
+  color: "6C2BD9"
+  description: "Needs a decision before work continues"
+- name: "type:bug"
+  color: "A8442E"
+  description: "Something is broken"
+
+# Which part of the company?
+- name: "area:company"
+  color: "101C4E"
+  description: "How the company runs"
+- name: "area:course"
+  color: "12A5A0"
+  description: "Anything students see"
+- name: "area:product"
+  color: "2B2F8C"
+  description: "Software we sell"
+- name: "area:marketing"
+  color: "C0269B"
+  description: "Marketing and content"
+- name: "area:sales"
+  color: "F2683C"
+  description: "Sales and clients"
+
+# Which box of the 4-grid?
+- name: "p:important-urgent"
+  color: "A8442E"
+  description: "Do now"
+- name: "p:important-not-urgent"
+  color: "3F7A54"
+  description: "Plan a date - this is where the company is built"
+- name: "p:delegate"
+  color: "B06A1F"
+  description: "Urgent but not important - give it to someone or automate it"
+
+# State
+- name: "status:blocked"
+  color: "5A6382"
+  description: "Waiting on something or someone"

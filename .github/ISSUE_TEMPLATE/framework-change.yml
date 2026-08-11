@@ -1,0 +1,42 @@
+name: Change a convention
+description: Propose changing one of our rules or frameworks
+title: "[Convention] "
+labels: ["type:decision", "area:company"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Conventions should change when they stop helping. That is normal.
+        But the change must also update whatever enforces it, in the same
+        pull request. A rule nobody checks is not a rule.
+
+  - type: input
+    id: rule
+    attributes:
+      label: Which rule?
+      placeholder: Repo naming - the closed list of 6 prefixes
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong with the current rule?
+      description: A real example, not a hypothetical one.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What should it become?
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: enforcement
+    attributes:
+      label: Enforcement
+      options:
+        - label: I understand this change must also update the check that enforces it
+          required: true

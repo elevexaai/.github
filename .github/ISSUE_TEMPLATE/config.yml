@@ -1,0 +1,10 @@
+# This is the most important line in this repo.
+# It removes the "open a blank issue" escape hatch, which makes the
+# structured forms the only way in. Conventions that can be skipped
+# get skipped.
+blank_issues_enabled: false
+
+contact_links:
+  - name: Ask a question in the Monday meeting
+    url: https://github.com/elevexaai/company-os/blob/main/20-frameworks/meetings/README.md
+    about: Not sure if this is a task yet? Bring it to Monday instead.

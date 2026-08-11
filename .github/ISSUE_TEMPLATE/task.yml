@@ -1,0 +1,65 @@
+name: Task
+description: A piece of work with a clear finish line
+title: "[Task] "
+labels: ["type:task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A task is something one person can finish and someone else can check.
+        If you cannot say what will be true when it is done, it is not a task yet.
+
+  - type: input
+    id: outcome
+    attributes:
+      label: What will be true when this is done?
+      description: Write the finished state, not the activity.
+      placeholder: The sales framework is in company-os and linked from the index
+    validations:
+      required: true
+
+  - type: dropdown
+    id: quadrant
+    attributes:
+      label: Which box is this in?
+      description: The same 4-grid we use in the Monday meeting.
+      options:
+        - Important and urgent - do now
+        - Important, not urgent - plan a date
+        - Urgent, not important - give to someone or automate
+        - Neither - drop it
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - company
+        - course
+        - product
+        - web
+        - tool
+        - client
+        - marketing
+        - sales
+    validations:
+      required: true
+
+  - type: input
+    id: due
+    attributes:
+      label: Due date
+      description: A real date. Not "next week", not "ASAP".
+      placeholder: 2026-08-21
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Links, context, what you already tried.
+    validations:
+      required: false

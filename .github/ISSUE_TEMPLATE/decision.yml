@@ -1,0 +1,43 @@
+name: Decision needed
+description: Something we must decide together before work can continue
+title: "[Decision] "
+labels: ["type:decision"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this when the answer changes what several people do.
+        It gets discussed in part 02 of the Monday meeting.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: What do we need to decide?
+      placeholder: Do cohort materials live in one repo or one repo per batch?
+    validations:
+      required: true
+
+  - type: textarea
+    id: options
+    attributes:
+      label: What are the options?
+      placeholder: |
+        1. One repo, batches as folders and tags
+        2. One repo per batch
+    validations:
+      required: true
+
+  - type: textarea
+    id: blocked
+    attributes:
+      label: What is blocked until we decide?
+    validations:
+      required: true
+
+  - type: input
+    id: by
+    attributes:
+      label: Decide by
+      placeholder: 2026-08-18
+    validations:
+      required: true
