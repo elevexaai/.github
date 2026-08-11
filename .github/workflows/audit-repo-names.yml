@@ -44,12 +44,23 @@ jobs:
           count=$(wc -l < all-repos.txt | tr -d ' ')
           echo "Found $count repositories in $ORG."
 
-          if [ "$count" -eq 0 ]; then
-            echo "::error::Could not read any repositories in $ORG."
-            echo "The workflow token cannot list organisation repositories."
-            echo "Fix: add a repository secret called ORG_READ_TOKEN holding a"
-            echo "personal access token with read:org, and set"
-            echo "GH_TOKEN: \${{ secrets.ORG_READ_TOKEN }} in this workflow."
+          # The built-in workflow token can only see the repository it runs
+          # in. When that happens we see exactly one repo - this one - and a
+          # check that only ever inspects itself is worse than no check,
+          # because it reports success every week.
+          others=$(grep -vc '^\.github$' all-repos.txt || true)
+          if [ "$count" -eq 0 ] || [ "$others" -eq 0 ]; then
+            echo "::error::This check can only see $count repository."
+            echo "It cannot audit the organisation with the built-in token."
+            echo ""
+            echo "To fix it:"
+            echo "  1. Create a personal access token with the read:org scope"
+            echo "  2. Add it to this repository as a secret named ORG_READ_TOKEN"
+            echo "     gh secret set ORG_READ_TOKEN --repo $ORG/.github"
+            echo ""
+            echo "Until then this check fails every Monday on purpose, so that"
+            echo "nobody believes repository names are being checked when they"
+            echo "are not."
             exit 1
           fi
 
