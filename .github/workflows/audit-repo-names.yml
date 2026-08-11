@@ -23,7 +23,10 @@ jobs:
     steps:
       - name: Check every repo name
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # ORG_READ_TOKEN if it exists (can see every repo in the org),
+          # otherwise the built-in token, which only sees this repo and will
+          # make the step fail loudly rather than pass silently.
+          GH_TOKEN: ${{ secrets.ORG_READ_TOKEN || secrets.GITHUB_TOKEN }}
           ORG: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
@@ -31,7 +34,25 @@ jobs:
           # The closed list. Changing this needs a decision record.
           PREFIXES="company course product web tool client"
 
-          gh repo list "$ORG" --limit 200 --json name --jq '.[].name' > all-repos.txt
+          # Use the API directly. `gh repo list` returns nothing when the
+          # workflow token cannot see the whole organisation, and an empty
+          # list would make this check pass silently - which is worse than
+          # having no check at all.
+          gh api "orgs/$ORG/repos?per_page=100&type=all" \
+            --paginate --jq '.[].name' > all-repos.txt
+
+          count=$(wc -l < all-repos.txt | tr -d ' ')
+          echo "Found $count repositories in $ORG."
+
+          if [ "$count" -eq 0 ]; then
+            echo "::error::Could not read any repositories in $ORG."
+            echo "The workflow token cannot list organisation repositories."
+            echo "Fix: add a repository secret called ORG_READ_TOKEN holding a"
+            echo "personal access token with read:org, and set"
+            echo "GH_TOKEN: \${{ secrets.ORG_READ_TOKEN }} in this workflow."
+            exit 1
+          fi
+
           : > bad-repos.txt
 
           while read -r repo; do
@@ -47,13 +68,11 @@ jobs:
             elif [ ${#repo} -gt 40 ]; then
               reason="is longer than 40 characters"
             else
-              ok=false
-              for p in $PREFIXES; do
-                case "$repo" in
-                  "$p"-*) ok=true; break ;;
-                esac
-              done
-              if [ "$ok" = false ]; then
+              # Match the prefix with one regex instead of looping. A `break`
+              # inside a `case` inside a `for` does not reliably exit the loop
+              # in every shell, which silently flagged valid names.
+              prefix_re="^($(printf '%s' "$PREFIXES" | tr ' ' '|'))-"
+              if ! printf '%s' "$repo" | grep -Eq "$prefix_re"; then
                 reason="does not start with one of: $PREFIXES"
               fi
             fi
